@@ -110,6 +110,21 @@ When MySQL initializes an empty data directory, the entrypoint processes support
 
 The provided `001_schema.sql` creates the `soundwave` database and its nine tables.
 
+### Playlist creation identity
+
+The local Development API assigns playlist ownership to user ID `1001` in
+`CurrentUserService`. Install that matching local-only user before creating a
+playlist:
+
+```cmd
+docker compose -p soundwave-database-skeleton exec -T db sh -c "exec mysql -u\"$MYSQL_USER\" -p\"$MYSQL_PASSWORD\" soundwave" < database\seeds\003_playlist_dev_user.sql
+```
+
+The script creates an inactive account with a deliberately unusable password.
+It does not accept a `user_id` from the browser; the API assigns the owner.
+Check the script output for user ID `1001`. If that ID is already assigned to
+another account, resolve that local database conflict before using playlists.
+
 Run:
 
 ```sql

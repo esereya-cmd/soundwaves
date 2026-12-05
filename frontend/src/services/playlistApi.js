@@ -108,3 +108,15 @@ export async function removeTrack(playlistId, trackId) {
 
   return handleResponse(response);
 }
+
+const playlistApi = {
+  getAll: getPlaylists,
+  getById: getPlaylist,
+  create: createPlaylist,
+  update: updatePlaylist,
+  delete: deletePlaylist,
+  addTrack: addTrack,
+  removeTrack: removeTrack,
+};
+
+export default playlistApi;

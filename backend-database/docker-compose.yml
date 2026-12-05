@@ -1,7 +1,6 @@
 services:
   db:
     image: mysql:8.4
-    container_name: soundwave-mysql
     restart: unless-stopped
     env_file:
       - .env
@@ -24,7 +23,6 @@ services:
 
   adminer:
     image: adminer:4
-    container_name: soundwave-adminer
     restart: unless-stopped
     depends_on:
       db:
