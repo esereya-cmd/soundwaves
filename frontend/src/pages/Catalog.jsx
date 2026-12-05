@@ -13,6 +13,8 @@ function Catalog({
   onSelectAlbum,
   onSelectArtist,
   playlists = [],
+  playlistsLoading = false,
+  playlistError = "",
   onAddTrack,
 }) {
   const [tracks, setTracks] = useState([]);
@@ -179,6 +181,16 @@ function Catalog({
         <>
           <section className="catalog-section">
             <h2>Songs</h2>
+
+            {playlistError && <p role="alert">{playlistError}</p>}
+            {!playlistError && playlistsLoading && (
+              <p role="status">Loading playlists...</p>
+            )}
+            {!playlistError && !playlistsLoading && playlists.length === 0 && (
+              <p role="status">
+                Create a playlist from My Playlists before adding songs.
+              </p>
+            )}
 
             {tracks.length === 0 ? (
               <p>No songs found.</p>

@@ -9,15 +9,7 @@ import PlaylistList from "./pages/PlaylistList";
 import PlaylistDetails from "./pages/PlaylistDetails";
 import CreatePlaylistForm from "./components/CreatePlaylistForm";
 import MusicPlayer from "./components/media/MusicPlayer";
-import {
-  getPlaylists,
-  getPlaylist,
-  createPlaylist,
-  updatePlaylist,
-  deletePlaylist,
-  addTrack,
-  removeTrack,
-} from "./services/playlistApi";
+import playlistApi from "./services/playlistApi";
 
 import "./styles/playlist.css";
 
@@ -222,6 +214,8 @@ function App() {
         onSelectAlbum={setSelectedAlbum}
         onSelectArtist={setSelectedArtist}
         playlists={playlists}
+        playlistsLoading={isLoading}
+        playlistError={playlistError}
         onAddTrack={handleAddTrack}
       />
 
