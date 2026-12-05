@@ -214,6 +214,8 @@ function App() {
         onSelectAlbum={setSelectedAlbum}
         onSelectArtist={setSelectedArtist}
         playlists={playlists}
+        playlistsLoading={isLoading}
+        playlistError={playlistError}
         onAddTrack={handleAddTrack}
       />
 
