@@ -76,3 +76,28 @@ jobs:
           fi
 
           echo "Seed data validation passed."
+
+      - name: Confirm seed validation rejects a rooted file path
+        run: |
+          docker compose exec -T db sh -c \
+            'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' <<'SQL'
+          INSERT INTO tracks (title, file_path, mime_type)
+          VALUES ('CI Bad Path Track', '/media/audio/bad-path.mp3', 'audio/mpeg');
+          SQL
+
+          if output=$(docker compose exec -T db sh -c \
+            'mysql -N -s -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+            < database/scripts/validate_seed_data.sql 2>&1); then
+            echo "$output"
+            echo "Expected seed validation to fail for a rooted file path, but it passed."
+            exit 1
+          fi
+
+          echo "$output"
+
+          if ! echo "$output" | grep -q 'track file_path must be relative'; then
+            echo "Seed validation failed, but not because of the file path check."
+            exit 1
+          fi
+
+          echo "Seed validation correctly rejected the rooted file path."
