@@ -144,6 +144,46 @@ public class StreamingApiIntegrationTests : IDisposable
         Assert.Null(result);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HeadStreamTrack_ReturnsFileHeadersWithoutAudio(bool includeRange)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Head, "/api/tracks/9101/stream");
+
+        if (includeRange)
+        {
+            request.Headers.Range =
+                new System.Net.Http.Headers.RangeHeaderValue(0, 1023);
+        }
+
+        using var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("audio/mpeg", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(_audioBytes.Length, response.Content.Headers.ContentLength);
+        Assert.Contains("bytes", response.Headers.AcceptRanges);
+        Assert.Null(response.Content.Headers.ContentRange);
+        Assert.Empty(await response.Content.ReadAsByteArrayAsync());
+    }
+
+    [Theory]
+    [InlineData(0UL, HttpStatusCode.BadRequest)]
+    [InlineData(9999UL, HttpStatusCode.NotFound)]
+    [InlineData(9102UL, HttpStatusCode.NotFound)]
+    [InlineData(9103UL, HttpStatusCode.NotFound)]
+    public async Task HeadStreamTrack_UsesExistingValidation(
+        ulong trackId,
+        HttpStatusCode expectedStatus)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Head, $"/api/tracks/{trackId}/stream");
+        using var response = await _client.SendAsync(request);
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+    }
+
     [Fact]
     public async Task StreamTrack_ReturnsPartialContent_ForValidRange()
     {
