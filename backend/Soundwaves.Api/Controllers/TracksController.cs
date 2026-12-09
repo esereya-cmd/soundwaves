@@ -49,6 +49,7 @@ public class TracksController : ControllerBase
     // SCRUM-132: Stream MP3 audio for an existing track.
     // SCRUM-133: Enable HTTP byte-range processing for seeking.
     [HttpGet("{id}/stream")]
+    [HttpHead("{id}/stream")]
     public async Task<IActionResult> StreamTrack(ulong id)
     {
         if (id == 0)
@@ -64,9 +65,16 @@ public class TracksController : ControllerBase
             return NotFound("Audio file not found.");
         }
 
+        var isHeadRequest = HttpMethods.IsHead(Request.Method);
+        if (isHeadRequest)
+        {
+            // Advertise byte ranges on HEAD, while only processing them on GET.
+            Response.Headers.AcceptRanges = "bytes";
+        }
+
         return PhysicalFile(
             audioFilePath,
             "audio/mpeg",
-            enableRangeProcessing: true);
+            enableRangeProcessing: !isHeadRequest);
     }
 }
