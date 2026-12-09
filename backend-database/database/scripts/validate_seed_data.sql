@@ -34,6 +34,7 @@ BEGIN
     DECLARE artist_count INT DEFAULT 0;
     DECLARE album_count INT DEFAULT 0;
     DECLARE track_count INT DEFAULT 0;
+    DECLARE bad_path_count INT DEFAULT 0;
 
     -- Count demo artists
     SELECT COUNT(*) INTO artist_count
@@ -60,6 +61,27 @@ BEGIN
     IF artist_count <> 1 OR album_count <> 1 OR track_count <> 1 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Seed validation failed: missing or duplicate demo data';
+    END IF;
+
+    -- SCRUM-237: AudioFileLookupService only streams relative paths under the
+    -- media folder. Count seeded paths it would reject: rooted or drive-letter
+    -- paths, backslashes, and ".." segments.
+    SELECT COUNT(*) INTO bad_path_count
+    FROM tracks
+    WHERE file_path IS NOT NULL
+      AND (
+          file_path LIKE '/%'
+          OR file_path REGEXP '^[A-Za-z]:'
+          OR LOCATE(CHAR(92), file_path) > 0
+          OR file_path = '..'
+          OR file_path LIKE '../%'
+          OR file_path LIKE '%/../%'
+          OR file_path LIKE '%/..'
+      );
+
+    IF bad_path_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Seed validation failed: track file_path must be relative to the media folder';
     END IF;
 
     -- Display success if all checks pass
