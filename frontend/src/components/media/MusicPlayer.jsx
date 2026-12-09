@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import "../../styles/musicPlayer.css";
 
@@ -41,7 +40,7 @@ function PlayerControls({
   async function handlePlayPause() {
     const audio = audioRef.current;
 
-    if (!audio) {
+    if (!audio || error) {
       return;
     }
 
@@ -57,16 +56,14 @@ function PlayerControls({
       await audio.play();
     } catch (err) {
       console.error("Playback error:", err);
-      setError("Unable to play this track. Please try again.");
-      setIsLoading(false);
-      setIsPlaying(false);
+      handleAudioError();
     }
   }
 
   function handleTimeUpdate() {
     const audio = audioRef.current;
 
-    if (audio) {
+    if (audio && !error) {
       setCurrentTime(audio.currentTime);
     }
   }
@@ -76,6 +73,7 @@ function PlayerControls({
 
     if (
       audio &&
+      !error &&
       Number.isFinite(audio.duration) &&
       audio.duration > 0
     ) {
@@ -90,6 +88,7 @@ function PlayerControls({
 
     if (
       !audio ||
+      error ||
       !Number.isFinite(audio.duration) ||
       audio.duration <= 0
     ) {
@@ -118,10 +117,13 @@ function PlayerControls({
     audio.load();
   }
 
+  // SCRUM-238: Clear stale playback state after an audio failure.
   function handleAudioError() {
     setError("Unable to play this track. Please try again.");
     setIsLoading(false);
     setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
   }
 
   const status = error
@@ -171,7 +173,7 @@ function PlayerControls({
         onError={handleAudioError}
       />
 
-      <button type="button" onClick={handlePlayPause}>
+      <button type="button" onClick={handlePlayPause} disabled={Boolean(error)}>
         {isPlaying ? "Pause" : "Play"}
       </button>
 
@@ -186,7 +188,7 @@ function PlayerControls({
       <div>
         <label htmlFor="seek">Seek: </label>
 
-        {duration > 0 ? (
+        {duration > 0 && !error ? (
           <input
             key="seek-ready"
             id="seek"
@@ -282,4 +284,3 @@ function MusicPlayer({ selectedTrack }) {
 }
 
 export default MusicPlayer;
-
