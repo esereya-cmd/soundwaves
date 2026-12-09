@@ -109,6 +109,22 @@ export async function removeTrack(playlistId, trackId) {
   return handleResponse(response);
 }
 
+// Persist a complete track ordering for a playlist.
+export async function reorderTracks(playlistId, trackIds) {
+  const response = await fetch(
+    `${BASE_URL}/${playlistId}/tracks/reorder`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ trackIds }),
+    }
+  );
+
+  return handleResponse(response);
+}
+
 const playlistApi = {
   getAll: getPlaylists,
   getById: getPlaylist,
@@ -117,6 +133,7 @@ const playlistApi = {
   delete: deletePlaylist,
   addTrack: addTrack,
   removeTrack: removeTrack,
+  reorderTracks: reorderTracks,
 };
 
 export default playlistApi;

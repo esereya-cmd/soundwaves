@@ -75,6 +75,17 @@
   margin: 12px 0;
 }
 
+.playlist-track-order-controls {
+  display: inline-flex;
+  gap: 8px;
+  margin: 0 8px;
+}
+
+.playlist-track-order-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Navigation buttons in App.jsx */
 .playlist-open-button,
 .playlist-back-button {

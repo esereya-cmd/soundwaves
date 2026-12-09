@@ -105,6 +105,12 @@ function App() {
     await openPlaylist(playlistId);
   }
 
+  // Persist a reordered list of tracks and reload playlist details.
+  async function handleReorderTracks(playlistId, trackIds) {
+    await playlistApi.reorderTracks(playlistId, trackIds);
+    await openPlaylist(playlistId);
+  }
+
   // Playlist pages.
   if (showPlaylists) {
     return (
@@ -123,6 +129,7 @@ function App() {
             onRenamePlaylist={handleRenamePlaylist}
             onDeletePlaylist={handleDeletePlaylist}
             onRemoveTrack={handleRemoveTrack}
+            onReorderTracks={handleReorderTracks}
           />
         ) : (
           <>
