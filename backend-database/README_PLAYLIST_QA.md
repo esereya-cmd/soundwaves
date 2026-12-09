@@ -83,8 +83,8 @@ docker compose -p soundwave-database-skeleton ps
 
 Expected:
 
-- `soundwave-mysql` is running and healthy.
-- `soundwave-adminer` is running.
+- `soundwave-database-skeleton-db-1` is running and healthy.
+- `soundwave-database-skeleton-adminer-1` is running.
 
 ### Step 4 — Open Adminer
 
@@ -176,8 +176,8 @@ docker ps -a
 
 Look for:
 
-- `soundwave-mysql`
-- `soundwave-adminer`
+- `soundwave-database-skeleton-db-1` and `soundwave-database-skeleton-adminer-1`
+- or, on older setups, `soundwave-mysql` and `soundwave-adminer`
 
 ### Step 2 — Reuse the existing Compose project
 
