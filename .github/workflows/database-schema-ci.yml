@@ -35,8 +35,16 @@ jobs:
 
       - name: Wait for MySQL health check
         run: |
+          container_id=$(docker compose ps -q db)
+          if [ -z "$container_id" ]; then
+            echo "MySQL container was not created by Docker Compose."
+            docker compose ps
+            docker compose logs db
+            exit 1
+          fi
           for i in $(seq 1 40); do
-            status=$(docker inspect --format='{{.State.Health.Status}}' soundwave-mysql 2>/dev/null || echo starting)
+            status=$(docker inspect --format='{{.State.Health.Status}}' "$container_id" 2>/dev/null || true)
+            status=${status:-starting}
             echo "MySQL health: $status"
             if [ "$status" = healthy ]; then exit 0; fi
             if [ "$status" = unhealthy ]; then break; fi

@@ -9,15 +9,7 @@ import PlaylistList from "./pages/PlaylistList";
 import PlaylistDetails from "./pages/PlaylistDetails";
 import CreatePlaylistForm from "./components/CreatePlaylistForm";
 import MusicPlayer from "./components/media/MusicPlayer";
-import {
-  getPlaylists,
-  getPlaylist,
-  createPlaylist,
-  updatePlaylist,
-  deletePlaylist,
-  addTrack,
-  removeTrack,
-} from "./services/playlistApi";
+import playlistApi from "./services/playlistApi";
 
 import "./styles/playlist.css";
 
@@ -113,6 +105,12 @@ function App() {
     await openPlaylist(playlistId);
   }
 
+  // Persist a reordered list of tracks and reload playlist details.
+  async function handleReorderTracks(playlistId, trackIds) {
+    await playlistApi.reorderTracks(playlistId, trackIds);
+    await openPlaylist(playlistId);
+  }
+
   // Playlist pages.
   if (showPlaylists) {
     return (
@@ -131,6 +129,7 @@ function App() {
             onRenamePlaylist={handleRenamePlaylist}
             onDeletePlaylist={handleDeletePlaylist}
             onRemoveTrack={handleRemoveTrack}
+            onReorderTracks={handleReorderTracks}
           />
         ) : (
           <>
@@ -222,6 +221,8 @@ function App() {
         onSelectAlbum={setSelectedAlbum}
         onSelectArtist={setSelectedArtist}
         playlists={playlists}
+        playlistsLoading={isLoading}
+        playlistError={playlistError}
         onAddTrack={handleAddTrack}
       />
 

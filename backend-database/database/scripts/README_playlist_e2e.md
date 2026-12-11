@@ -40,7 +40,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Verify that `soundwave-mysql` is healthy.
+Verify that the `db` service is healthy.
 
 ## Copy and Execute the Fixture
 

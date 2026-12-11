@@ -124,17 +124,46 @@ describe("AddToPlaylist", () => {
 
     finishRequest();
 
-    await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Add Track" })
-      ).not.toBeDisabled();
-    });
+    expect(
+      await screen.findByText("Added Sample Track to My Favorites.")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", { name: "Done" })
+    ).toBeInTheDocument();
+
+    expect(mockAddTrack).toHaveBeenCalledTimes(1);
   });
 
   it("shows an error when adding the track fails", async () => {
     const mockAddTrack = vi.fn().mockRejectedValue(
       new Error("Request failed")
     );
+
+    render(
+      <AddToPlaylist
+        track={track}
+        playlists={playlists}
+        onAddTrack={mockAddTrack}
+      />
+    );
+
+    fireEvent.change(
+      screen.getByLabelText("Choose Playlist:"),
+      { target: { value: "1" } }
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add Track" })
+    );
+
+    expect(
+      await screen.findByText("Request failed")
+    ).toBeInTheDocument();
+  });
+
+  it("shows a generic error when the failure has no message", async () => {
+    const mockAddTrack = vi.fn().mockRejectedValue("network down");
 
     render(
       <AddToPlaylist

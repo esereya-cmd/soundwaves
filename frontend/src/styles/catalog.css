@@ -96,14 +96,28 @@
 
 /* Add to Playlist Form */
 
+.add-to-playlist-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(2 6 23 / 75%);
+}
+
 .add-to-playlist {
-  margin: 30px auto;
+  box-sizing: border-box;
+  width: min(600px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  margin: 0;
   padding: 24px;
-  max-width: 600px;
   background-color: #334155;
   border-radius: 12px;
   text-align: center;
   color: white;
+  box-shadow: 0 20px 45px rgb(0 0 0 / 40%);
 }
 
 .add-to-playlist h2 {
@@ -156,6 +170,11 @@
 .add-to-playlist [role="alert"] {
   color: #fecaca;
   margin-top: 12px;
+}
+
+.add-to-playlist [role="status"] {
+  color: #bbf7d0;
+  margin: 12px 0;
 }
 
 /* Small Screens */
